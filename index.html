@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Catur Online — Static (GitHub Pages)</title>
+  <title>Catur — Main</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     :root{--bg:#07102a;--card:#0b1220;--muted:#94a3b8;--accent:#2563eb;--board-light:#f4ecd8;--board-dark:#b58863}
     *{box-sizing:border-box}
-    body{font-family:Inter,Arial;background:linear-gradient(180deg,#07102a,#041022);color:#e6eef8;margin:0;padding:24px}
-    .app{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:20px}
-    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.03)}
-    header.appbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#041022,#07102a);color:#e6eef8;padding:20px}
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
     h1{font-size:18px;margin:0}
     .small{font-size:13px;color:var(--muted)}
-    .btn{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;color:white;cursor:pointer;font-weight:600}
+    .btn{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;color:white;cursor:pointer;font-weight:700}
     .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
     .board{display:grid;grid-template-columns:repeat(8,64px);grid-template-rows:repeat(8,64px);border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.02)}
     .sq{width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:30px;user-select:none;cursor:pointer}
-    .light{background:var(--board-light);color:#222}
-    .dark{background:var(--board-dark);color:#f8f7f2}
+    .light{background:var(--board-light);color:#111}
+    .dark{background:var(--board-dark);color:#fff}
     .sq.selected{outline:3px solid rgba(37,99,235,0.35)}
     .sq.legal{box-shadow:inset 0 0 0 3px rgba(16,185,129,0.12)}
     .chat{height:180px;overflow:auto;padding:8px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
@@ -29,25 +29,25 @@
     .modal-card{background:var(--card);padding:18px;border-radius:12px;width:100%;max-width:720px}
     .cutscene{height:220px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#07102a;background:linear-gradient(90deg,#f59e0b,#f97316);animation:pop .9s cubic-bezier(.2,.9,.3,1)}
     @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-    @media (max-width:980px){.app{grid-template-columns:1fr;}.board{transform:scale(0.8);transform-origin:left center}}
+    @media (max-width:980px){.wrap{grid-template-columns:1fr}.board{transform:scale(0.8);transform-origin:left center}}
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <div class="panel">
-      <header class="appbar">
+      <header>
         <div>
-          <h1>Catur Online (Static)</h1>
-          <div class="small">Data user di localStorage; identitas diambil dari site login jika tersedia.</div>
+          <h1>Catur</h1>
+          <div id="userLabel" class="small"></div>
         </div>
         <div>
-          <button id="btnAuth" class="btn ghost">Login</button>
+          <button id="btnLogout" class="btn ghost">Logout</button>
         </div>
       </header>
 
       <div style="display:flex;gap:18px">
         <div>
-          <div id="board" class="board" aria-label="chess board"></div>
+          <div id="board" class="board" aria-label="papan catur"></div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
             <div class="small">Giliran: <b id="turnLabel">-</b></div>
             <div style="margin-left:auto" class="small">Anda: <b id="meLabel">-</b></div>
@@ -56,8 +56,8 @@
 
         <div style="width:360px">
           <div class="panel" style="margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:12px">
-              <div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(180deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700" id="avatar">U</div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div id="avatar" style="width:48px;height:48px;border-radius:8px;background:linear-gradient(180deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700">U</div>
               <div>
                 <div id="uiUser" style="font-weight:700">Guest</div>
                 <div class="small">Gold: <span id="uiGold">0</span></div>
@@ -66,20 +66,19 @@
 
             <div style="margin-top:12px">
               <div style="display:flex;gap:8px">
-                <input id="roomInput" placeholder="roomId atau username (manual invite)" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+                <input id="roomInput" placeholder="roomId" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
                 <button id="btnCreate" class="btn">Create</button>
                 <button id="btnJoin" class="btn ghost">Join</button>
               </div>
-              <div class="small" style="margin-top:8px">Bagikan roomId ke teman — mereka buka halaman ini dan masukkan roomId lalu tekan Join.</div>
             </div>
           </div>
 
           <div class="panel">
-            <h4>Chat (local)</h4>
+            <h4>Chat</h4>
             <div id="chatLog" class="chat"></div>
             <div style="display:flex;gap:8px;margin-top:8px">
               <input id="chatMsg" placeholder="ketik pesan..." style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
-              <button id="sendChat" class="btn">Send</button>
+              <button id="sendChat" class="btn">Kirim</button>
             </div>
           </div>
 
@@ -89,308 +88,256 @@
           </div>
         </div>
       </div>
-
     </div>
 
     <div class="panel">
       <h3>Game Info</h3>
       <div class="small" style="margin-top:8px">Room: <b id="roomLabel">-</b></div>
       <div class="small">Players: <b id="playersLabel">-</b></div>
+
       <div style="margin-top:12px">
         <button id="btnResign" class="btn ghost">Resign</button>
         <button id="btnExport" class="btn ghost" style="margin-left:8px">Export Local</button>
       </div>
+
       <div style="margin-top:12px">
         <h4>Stats</h4>
         <div class="small">Wins: <span id="statWins">0</span> • Losses: <span id="statLosses">0</span></div>
       </div>
+
       <div style="margin-top:12px">
-        <h4>Local Storage (per-user)</h4>
+        <h4>Local Data</h4>
         <textarea id="exportArea" style="width:100%;height:120px;margin-top:8px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button id="btnImport" class="btn">Import</button>
-        </div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button id="btnImport" class="btn">Import</button></div>
       </div>
     </div>
   </div>
 
-  <!-- cutscene modal -->
   <div id="cutModal" class="modal"><div class="modal-card"><div class="cutscene" id="cutText">YOU WIN!</div><div style="text-align:right;margin-top:12px"><button id="closeCut" class="btn">Close</button></div></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.0/dist/chess.min.js"></script>
-
   <script>
-  // CONFIG:
-  const AUTH_URL = '/auth.html'; // if you have central login site, use full origin like 'https://login.example.com'
-  const LOGIN_ORIGIN = ''; // set to your central login origin if available; if empty, we use local fallback auth (auth.html)
-
-  // Shop items
-  const SHOP = [
-    { id:'s1', name:'Victory Cutscene', price:100, effect:'cutscene' },
-    { id:'s2', name:'Golden Board Skin', price:200, effect:'skin' },
-    { id:'s3', name:'Move Hint (1)', price:80, effect:'hint' }
-  ];
-
-  // App state
-  let username = null;
-  let localKey = null;
-  let localData = { gold:0, items:[], stats:{wins:0,losses:0} };
-  let roomId = null;
-  let players = [];
-  const chess = new Chess();
-  let selected = null;
-
-  // DOM refs
-  const boardEl = document.getElementById('board');
-  const uiUser = document.getElementById('uiUser');
-  const uiGold = document.getElementById('uiGold');
-  const meLabel = document.getElementById('meLabel');
-  const turnLabel = document.getElementById('turnLabel');
-  const roomLabel = document.getElementById('roomLabel');
-  const playersLabel = document.getElementById('playersLabel');
-  const chatLog = document.getElementById('chatLog');
-  const cutModal = document.getElementById('cutModal');
-
-  // Utility
-  function saveLocal(){ if(!username) return; localStorage.setItem(localKey, JSON.stringify(localData)); }
-  function loadLocal(){ const raw = localStorage.getItem(localKey); if(raw) localData = JSON.parse(raw); updateUI(); }
-  function updateUI(){
-    uiUser.textContent = username||'Guest';
-    uiGold.textContent = localData.gold||0;
-    meLabel.textContent = username||'Guest';
-    document.getElementById('statWins').textContent = localData.stats?.wins||0;
-    document.getElementById('statLosses').textContent = localData.stats?.losses||0;
-  }
-
-  // AUTH CHECK: try central login if configured, else check local session saved by auth.html fallback
-  (async function initAuth(){
-    if(LOGIN_ORIGIN){
-      try{
-        const res = await fetch(LOGIN_ORIGIN + '/api/auth/me', { credentials:'include' });
-        if(res.status === 401) { window.location.href = LOGIN_ORIGIN; return; }
-        const j = await res.json(); username = j.username; afterAuth(); return;
-      }catch(e){
-        // network fail -> fall back to local session
-      }
+  // Basic static-client chess app with localStorage auth/session
+  (function(){
+    // Session check: if not logged in -> redirect to register
+    const sessionRaw = localStorage.getItem('chess_session');
+    if(!sessionRaw){
+      window.location.href = 'register.html';
+      return;
     }
-    // local fallback session (set by auth.html)
-    const sess = localStorage.getItem('chess_login_session');
-    if(!sess){ window.location.href = AUTH_URL; return; }
-    try{
-      const s = JSON.parse(sess);
-      username = s.username;
-    }catch(e){ window.location.href = AUTH_URL; return; }
-    afterAuth();
-  })();
+    let session;
+    try { session = JSON.parse(sessionRaw); }
+    catch(e){ window.location.href = 'register.html'; return; }
+    const username = session.username;
+    if(!username){ window.location.href = 'register.html'; return; }
 
-  function afterAuth(){
-    localKey = 'chessUserData_' + username;
-    loadLocal();
-    renderBoard();
-    renderShop();
-    // UI bindings
-    document.getElementById('btnAuth').textContent = 'Logout';
-    document.getElementById('btnAuth').addEventListener('click', ()=>{ // logout local: remove session and redirect to auth
-      localStorage.removeItem('chess_login_session'); window.location.href = AUTH_URL;
-    });
-  }
+    // per-user local key
+    const localKey = 'chessUserData_' + username;
+    let localData = { gold:0, items:[], stats:{wins:0,losses:0} };
+    try { const raw = localStorage.getItem(localKey); if(raw) localData = JSON.parse(raw); } catch(e){}
 
-  // BOARD rendering & logic (chess.js)
-  function renderBoard(){
-    const board = chess.board();
-    boardEl.innerHTML = '';
-    for(let r=0;r<8;r++){
-      for(let c=0;c<8;c++){
-        const sq = document.createElement('div');
-        const isLight = (r+c)%2===0;
-        sq.className = 'sq ' + (isLight? 'light':'dark');
-        const p = board[r][c];
-        if(p) sq.textContent = pieceChar(p);
-        const alg = 'abcdefgh'[c] + (8-r);
-        sq.dataset.alg = alg;
-        sq.addEventListener('click', onSquareClick);
-        if(selected === alg) sq.classList.add('selected');
-        if(selected){
-          const moves = chess.moves({ square: selected, verbose:true }).map(m => m.to);
-          if(moves.includes(alg)) sq.classList.add('legal');
+    // UI refs
+    const uiUser = document.getElementById('uiUser');
+    const uiGold = document.getElementById('uiGold');
+    const avatar = document.getElementById('avatar');
+    const meLabel = document.getElementById('meLabel');
+    const statWins = document.getElementById('statWins');
+    const statLosses = document.getElementById('statLosses');
+    const roomLabel = document.getElementById('roomLabel');
+    const playersLabel = document.getElementById('playersLabel');
+    const chatLog = document.getElementById('chatLog');
+    const cutModal = document.getElementById('cutModal');
+
+    function saveLocal(){ localStorage.setItem(localKey, JSON.stringify(localData)); }
+    function updateUI(){ uiUser.textContent = username; uiGold.textContent = localData.gold||0; avatar.textContent = username.substring(0,2).toUpperCase(); meLabel.textContent = username; statWins.textContent = localData.stats.wins||0; statLosses.textContent = localData.stats.losses||0; }
+
+    // Initialize
+    updateUI();
+
+    // Chess board
+    const chess = new Chess();
+    let selected = null;
+    let roomId = null;
+    let players = [];
+
+    const boardEl = document.getElementById('board');
+    function renderBoard(){
+      const board = chess.board();
+      boardEl.innerHTML = '';
+      for(let r=0;r<8;r++){
+        for(let c=0;c<8;c++){
+          const sq = document.createElement('div');
+          const isLight = (r+c)%2===0;
+          sq.className = 'sq ' + (isLight? 'light' : 'dark');
+          const p = board[r][c];
+          if(p){ sq.textContent = pieceChar(p); }
+          const alg = 'abcdefgh'[c] + (8-r);
+          sq.dataset.alg = alg;
+          sq.addEventListener('click', onSquareClick);
+          if(selected === alg) sq.classList.add('selected');
+          if(selected){
+            const moves = chess.moves({ square: selected, verbose:true }).map(m => m.to);
+            if(moves.includes(alg)) sq.classList.add('legal');
+          }
+          boardEl.appendChild(sq);
         }
-        boardEl.appendChild(sq);
       }
+      document.getElementById('turnLabel').textContent = chess.turn() === 'w' ? 'Putih' : 'Hitam';
     }
-    turnLabel.textContent = chess.turn() === 'w' ? 'Putih' : 'Hitam';
-  }
-  function pieceChar(p){
-    const mapW = { p:'♙', r:'♖', n:'♘', b:'♗', q:'♕', k:'♔' };
-    const mapB = { p:'♟', r:'♜', n:'♞', b:'♝', q:'♛', k:'♚' };
-    return p.color === 'w' ? mapW[p.type] : mapB[p.type];
-  }
-
-  function onSquareClick(e){
-    const to = e.currentTarget.dataset.alg;
-    if(selected){
-      const mv = chess.move({ from:selected, to, promotion:'q' });
-      if(mv){
-        selected = null;
-        renderBoard();
-        checkGameOverAndAward();
+    function pieceChar(p){
+      const mapW = { p:'♙', r:'♖', n:'♘', b:'♗', q:'♕', k:'♔' };
+      const mapB = { p:'♟', r:'♜', n:'♞', b:'♝', q:'♛', k:'♚' };
+      return p.color === 'w' ? mapW[p.type] : mapB[p.type];
+    }
+    function onSquareClick(e){
+      const to = e.currentTarget.dataset.alg;
+      if(selected){
+        const mv = chess.move({ from:selected, to, promotion:'q' });
+        if(mv){
+          selected = null; renderBoard(); checkGameOverAndAward();
+          // save last position in localData if desired
+        } else {
+          const p = chess.get(to);
+          if(p && p.color === chess.turn()) selected = to; else selected = null;
+          renderBoard();
+        }
       } else {
         const p = chess.get(to);
-        if(p && p.color === chess.turn()) selected = to; else selected = null;
-        renderBoard();
-      }
-    } else {
-      const p = chess.get(to);
-      if(p && p.color === chess.turn()){ selected = to; renderBoard(); }
-    }
-  }
-
-  // Room management (static): create -> get roomId -> friend opens game and join using roomId
-  document.getElementById('btnCreate').addEventListener('click', ()=> {
-    if(!username) return alert('Login dulu');
-    roomId = (Math.random().toString(36).substring(2,9));
-    roomLabel.textContent = roomId;
-    players = [username];
-    playersLabel.textContent = players.join(', ');
-    // store created room locally so browser will remember owner and allow later join by same browser
-    const rooms = JSON.parse(localStorage.getItem('publicRooms_v1') || '{}');
-    rooms[roomId] = { owner: username, created: Date.now() };
-    localStorage.setItem('publicRooms_v1', JSON.stringify(rooms));
-    alert('Room dibuat: ' + roomId + '\nBagikan roomId ke teman agar mereka dapat join.');
-  });
-
-  document.getElementById('btnJoin').addEventListener('click', ()=> {
-    const id = document.getElementById('roomInput').value.trim();
-    if(!id) return alert('Masukkan roomId');
-    // lookup publicRooms to see owner (only works if creator used same static hosting and didn't clear localStorage)
-    const rooms = JSON.parse(localStorage.getItem('publicRooms_v1') || '{}');
-    const info = rooms[id];
-    roomId = id;
-    roomLabel.textContent = roomId;
-    if(info) players = [info.owner, username];
-    else players = [username]; // unknown owner
-    playersLabel.textContent = players.join(', ');
-    chess.reset(); renderBoard();
-    alert('Joined room: ' + id + '\nPlayers local: ' + players.join(', '));
-  });
-
-  // Chat (local only using localStorage per-room)
-  document.getElementById('sendChat').addEventListener('click', ()=> {
-    const t = document.getElementById('chatMsg').value.trim(); if(!t) return;
-    appendChat({ from: username, text: t });
-    // save to room chat log in localStorage
-    if(roomId){
-      const logs = JSON.parse(localStorage.getItem('roomChat_' + roomId) || '[]');
-      logs.push({ from: username, text: t, time: Date.now() });
-      localStorage.setItem('roomChat_' + roomId, JSON.stringify(logs));
-    }
-    document.getElementById('chatMsg').value = '';
-  });
-
-  function appendChat(m){
-    const el = document.createElement('div'); el.textContent = `${m.from}: ${m.text}`; chatLog.appendChild(el); chatLog.scrollTop = chatLog.scrollHeight;
-  }
-
-  // load room chat when join/create
-  function loadRoomChat(){
-    chatLog.innerHTML = '';
-    if(!roomId) return;
-    const logs = JSON.parse(localStorage.getItem('roomChat_' + roomId) || '[]');
-    logs.forEach(l => appendChat(l));
-  }
-
-  // Shop (client-side)
-  function renderShop(){
-    const list = document.getElementById('shopList'); list.innerHTML = '';
-    SHOP.forEach(it => {
-      const div = document.createElement('div'); div.className = 'shop-item';
-      div.innerHTML = `<div><b>${it.name}</b><div class="small">${it.effect}</div></div><div><div>${it.price}G</div><div style="margin-top:6px"><button data-id="${it.id}" class="btn buyBtn">Buy</button></div></div>`;
-      list.appendChild(div);
-    });
-    document.querySelectorAll('.buyBtn').forEach(b => b.addEventListener('click', ()=>{
-      const id = b.dataset.id; const item = SHOP.find(s => s.id === id);
-      if(!item) return;
-      if((localData.gold||0) < item.price) return alert('Gold tidak cukup');
-      localData.gold -= item.price; localData.items.push(item); saveLocal(); updateUI(); alert('Purchased: ' + item.name);
-    }));
-  }
-
-  // Game over detection & award (serverless): when detected, award to player determined by color mapping of players[]
-  function checkGameOverAndAward(){
-    if(!chess.game_over()) return;
-    let winnerName = 'Draw';
-    if(chess.in_checkmate()){
-      // chess.turn() returns who is to move; winner is opposite color
-      const winnerColor = chess.turn() === 'w' ? 'b' : 'w';
-      // map players[0] as White, players[1] as Black (if present)
-      if(players.length >= 2){
-        const white = players[0], black = players[1];
-        winnerName = (winnerColor === 'w') ? white : black;
-      } else {
-        // single-player vs unknown -> if you played white/black can't reliably map; award to local player if color matches
-        // we'll award to username if local player had the winner color (approx)
-        winnerName = username;
+        if(p && p.color === chess.turn()){ selected = to; renderBoard(); }
       }
     }
-    const reward = 100;
-    if(winnerName === username){
-      localData.gold = (localData.gold||0) + reward;
-      localData.stats.wins = (localData.stats.wins||0) + 1;
-      saveLocal(); updateUI();
-      showCutsceneIfOwned();
-      alert('Kamu menang! +'+reward+' Gold');
-    } else {
-      localData.stats.losses = (localData.stats.losses||0) + 1;
-      saveLocal(); updateUI();
-      alert('Game over. Winner: ' + winnerName);
-    }
-  }
 
-  // Cutscene: show if user owns cutscene item
-  function showCutsceneIfOwned(){
-    const owns = (localData.items||[]).some(i => i.effect === 'cutscene');
-    if(owns){
-      cutModal.classList.add('open');
-    }
-  }
-  document.getElementById('closeCut').addEventListener('click', ()=> cutModal.classList.remove('open'));
-
-  // Resign handler
-  document.getElementById('btnResign').addEventListener('click', ()=> {
-    if(!roomId) return alert('Tidak dalam room');
-    const winner = (players.length >= 2) ? players.find(p=>p!==username) || 'Guest' : 'Guest';
-    const reward = 100;
-    if(winner === username){
-      localData.gold = (localData.gold||0) + reward; localData.stats.wins = (localData.stats.wins||0)+1; saveLocal(); updateUI();
-    } else {
-      localData.stats.losses = (localData.stats.losses||0)+1; saveLocal(); updateUI();
-    }
-    alert('You resigned. Winner: ' + winner);
-  });
-
-  // Export/Import local data
-  document.getElementById('btnExport').addEventListener('click', ()=> {
-    if(!username) return alert('Login dulu');
-    document.getElementById('exportArea').value = JSON.stringify(localData, null, 2);
-  });
-  document.getElementById('btnImport').addEventListener('click', ()=> {
-    try{
-      const j = JSON.parse(document.getElementById('exportArea').value);
-      localData = j; saveLocal(); updateUI(); alert('Imported');
-    }catch(e){ alert('Invalid JSON'); }
-  });
-
-  // UI startup: set username displayed, load any room chat periodically
-  const readyInterval = setInterval(()=>{
-    if(username){
-      clearInterval(readyInterval);
-      updateUI();
+    // Room create/join (static via localStorage)
+    document.getElementById('btnCreate').addEventListener('click', ()=> {
+      roomId = Math.random().toString(36).substr(2,7);
+      roomLabel.textContent = roomId;
+      players = [username];
+      playersLabel.textContent = players.join(', ');
+      const rooms = JSON.parse(localStorage.getItem('publicRooms_v1') || '{}');
+      rooms[roomId] = { owner: username, createdAt: Date.now() };
+      localStorage.setItem('publicRooms_v1', JSON.stringify(rooms));
       loadRoomChat();
-      renderShop();
-    }
-  }, 100);
+      chess.reset(); renderBoard();
+      alert('Room dibuat: ' + roomId);
+    });
 
-  // initial render
-  renderBoard();
+    document.getElementById('btnJoin').addEventListener('click', ()=> {
+      const id = document.getElementById('roomInput').value.trim();
+      if(!id) return alert('Masukkan roomId');
+      roomId = id;
+      roomLabel.textContent = roomId;
+      const rooms = JSON.parse(localStorage.getItem('publicRooms_v1') || '{}');
+      const info = rooms[id];
+      if(info) players = [info.owner, username]; else players = [username];
+      playersLabel.textContent = players.join(', ');
+      loadRoomChat();
+      chess.reset(); renderBoard();
+      alert('Joined room: ' + id);
+    });
+
+    // Chat (local per-room)
+    document.getElementById('sendChat').addEventListener('click', ()=> {
+      const t = document.getElementById('chatMsg').value.trim(); if(!t) return;
+      appendChat({ from: username, text: t });
+      if(roomId){
+        const logs = JSON.parse(localStorage.getItem('roomChat_'+roomId) || '[]');
+        logs.push({ from: username, text: t, time: Date.now() });
+        localStorage.setItem('roomChat_'+roomId, JSON.stringify(logs));
+      }
+      document.getElementById('chatMsg').value = '';
+    });
+    function appendChat(m){ const el = document.createElement('div'); el.textContent = `${m.from}: ${m.text}`; chatLog.appendChild(el); chatLog.scrollTop = chatLog.scrollHeight; }
+    function loadRoomChat(){ chatLog.innerHTML = ''; if(!roomId) return; const logs = JSON.parse(localStorage.getItem('roomChat_'+roomId) || '[]'); logs.forEach(l => appendChat(l)); }
+
+    // Shop
+    const SHOP = [
+      { id:'s1', name:'Victory Cutscene', price:100, effect:'cutscene' },
+      { id:'s2', name:'Golden Board Skin', price:200, effect:'skin' },
+      { id:'s3', name:'Move Hint (1)', price:80, effect:'hint' }
+    ];
+    function renderShop(){
+      const area = document.getElementById('shopList'); area.innerHTML = '';
+      SHOP.forEach(it => {
+        const d = document.createElement('div'); d.className = 'shop-item';
+        d.innerHTML = `<div><b>${it.name}</b><div class="small">${it.effect}</div></div><div><div>${it.price}G</div><div style="margin-top:6px"><button class="btn buyBtn" data-id="${it.id}">Buy</button></div></div>`;
+        area.appendChild(d);
+      });
+      document.querySelectorAll('.buyBtn').forEach(b => b.addEventListener('click', ()=>{
+        const id = b.dataset.id; const item = SHOP.find(s=>s.id===id);
+        if(!item) return;
+        if((localData.gold||0) < item.price) return alert('Gold tidak cukup');
+        localData.gold -= item.price; localData.items = localData.items || []; localData.items.push(item);
+        saveLocal(); updateUI(); alert('Berhasil membeli: ' + item.name);
+      }));
+    }
+
+    // Game over check & awarding gold
+    function checkGameOverAndAward(){
+      if(!chess.game_over()) return;
+      let winnerName = 'Draw';
+      if(chess.in_checkmate()){
+        const winnerColor = chess.turn() === 'w' ? 'b' : 'w';
+        if(players.length >= 2){
+          const white = players[0], black = players[1];
+          winnerName = (winnerColor === 'w') ? white : black;
+        } else {
+          winnerName = username;
+        }
+      }
+      const reward = 100;
+      if(winnerName === username){
+        localData.gold = (localData.gold||0) + reward;
+        localData.stats.wins = (localData.stats.wins||0) + 1;
+        saveLocal(); updateUI();
+        showCutsceneIfOwned();
+        alert('Kamu menang! +' + reward + ' Gold');
+      } else {
+        localData.stats.losses = (localData.stats.losses||0) + 1;
+        saveLocal(); updateUI();
+        alert('Game berakhir. Pemenang: ' + winnerName);
+      }
+    }
+
+    function showCutsceneIfOwned(){
+      const owns = (localData.items||[]).some(i=>i.effect==='cutscene');
+      if(owns){
+        cutModal.classList.add('open');
+      }
+    }
+    document.getElementById('closeCut').addEventListener('click', ()=> cutModal.classList.remove('open'));
+
+    // Resign
+    document.getElementById('btnResign').addEventListener('click', ()=> {
+      if(!roomId) return alert('Tidak berada di room');
+      const winner = (players.length >= 2) ? players.find(p=>p!==username) || 'Guest' : 'Guest';
+      const reward = 100;
+      if(winner === username){
+        localData.gold = (localData.gold||0) + reward; localData.stats.wins = (localData.stats.wins||0)+1; saveLocal(); updateUI();
+      } else { localData.stats.losses = (localData.stats.losses||0)+1; saveLocal(); updateUI(); }
+      alert('Anda resign. Pemenang: ' + winner);
+    });
+
+    // Export/Import
+    document.getElementById('btnExport').addEventListener('click', ()=> {
+      document.getElementById('exportArea').value = JSON.stringify(localData, null, 2);
+    });
+    document.getElementById('btnImport').addEventListener('click', ()=> {
+      try{ const j = JSON.parse(document.getElementById('exportArea').value); localData = j; saveLocal(); updateUI(); alert('Imported'); } catch(e){ alert('JSON tidak valid'); }
+    });
+
+    // Logout: clear chess_session and go to register
+    document.getElementById('btnLogout').addEventListener('click', ()=> {
+      localStorage.removeItem('chess_session');
+      window.location.href = 'register.html';
+    });
+
+    // start
+    renderBoard();
+    renderShop();
+    loadRoomChat();
+    updateUI();
+
+  })();
   </script>
 </body>
 </html>
