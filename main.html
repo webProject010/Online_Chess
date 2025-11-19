@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catur dengan Marketplace</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 0; }
+  .container { max-width: 1200px; margin: auto; padding: 20px; display: flex; gap: 20px; }
+  .board { display: grid; grid-template-columns: repeat(8, 60px); grid-template-rows: repeat(8, 60px); border: 2px solid #333; }
+  .square { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 32px; cursor: pointer; }
+  .light { background: #eee; }
+  .dark { background: #888; color: white; }
+  .selected { outline: 3px solid #4caf50; }
+  .controls, .wallet, .market { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  .market-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+  button { cursor: pointer; padding: 5px 10px; border-radius: 4px; border: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="left-panel">
+    <div class="board" id="board"></div>
+    <div class="controls">
+      <button id="newGame">New Game</button>
+      <button id="undoMove">Undo</button>
+    </div>
+    <div class="wallet">
+      <h3>Wallet</h3>
+      <p>Gold: <span id="gold">500</span></p>
+      <button id="claimGold">Claim 100 Gold</button>
+    </div>
+  </div>  <div class="right-panel">
+    <div class="market">
+      <h3>Marketplace</h3>
+      <div id="marketItems"></div>
+      <h4>Add Item</h4>
+      <input type="text" id="itemName" placeholder="Item name">
+      <input type="text" id="itemPrice" placeholder="Price">
+      <input type="text" id="itemQty" placeholder="Qty">
+      <button id="addItem">Add Item</button>
+    </div>
+  </div>
+</div><script>
+// Unicode pieces
+const pieces = { 'r':'♜','n':'♞','b':'♝','q':'♛','k':'♚','p':'♟','R':'♖','N':'♘','B':'♗','Q':'♕','K':'♔','P':'♙' };
+
+// Initial board setup
+let boardState = [
+  ['r','n','b','q','k','b','n','r'],
+  ['p','p','p','p','p','p','p','p'],
+  ['','','','','','','',''],
+  ['','','','','','','',''],
+  ['','','','','','','',''],
+  ['','','','','','','',''],
+  ['P','P','P','P','P','P','P','P'],
+  ['R','N','B','Q','K','B','N','R']
+];
+
+let selected = null;
+const boardEl = document.getElementById('board');
+function renderBoard(){
+  boardEl.innerHTML = '';
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const sq = document.createElement('div');
+      sq.className = 'square ' + ((r+c)%2==0?'light':'dark');
+      sq.textContent = boardState[r][c] ? pieces[boardState[r][c]] : '';
+      sq.dataset.row=r;
+      sq.dataset.col=c;
+      if(selected && selected.row==r && selected.col==c){
+        sq.classList.add('selected');
+      }
+      sq.addEventListener('click',()=>{handleClick(r,c)});
+      boardEl.appendChild(sq);
+    }
+  }
+}
+
+function handleClick(r,c){
+  if(selected){
+    // Move piece (simplified, no validation)
+    boardState[r][c] = boardState[selected.row][selected.col];
+    boardState[selected.row][selected.col] = '';
+    selected = null;
+  }else{
+    if(boardState[r][c]) selected = {row:r,col:c};
+  }
+  renderBoard();
+}
+
+document.getElementById('newGame').addEventListener('click',()=>{
+  boardState = [
+    ['r','n','b','q','k','b','n','r'],
+    ['p','p','p','p','p','p','p','p'],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['P','P','P','P','P','P','P','P'],
+    ['R','N','B','Q','K','B','N','R']
+  ];
+  selected = null;
+  renderBoard();
+});
+
+// Wallet
+let gold = 500;
+document.getElementById('claimGold').addEventListener('click',()=>{
+  gold += 100;
+  document.getElementById('gold').textContent = gold;
+});
+
+// Marketplace
+let market = [];
+function renderMarket(){
+  const marketDiv = document.getElementById('marketItems');
+  marketDiv.innerHTML = '';
+  market.forEach((item,index)=>{
+    const div = document.createElement('div');
+    div.className='market-item';
+    div.innerHTML=`<b>${item.name}</b> - ${item.price} Gold<br>Qty: ${item.qty} <button onclick="buyItem(${index})">Buy</button>`;
+    marketDiv.appendChild(div);
+  });
+}
+
+document.getElementById('addItem').addEventListener('click',()=>{
+  const name = document.getElementById('itemName').value;
+  const price = parseInt(document.getElementById('itemPrice').value);
+  const qty = parseInt(document.getElementById('itemQty').value);
+  if(name && !isNaN(price) && !isNaN(qty)){
+    market.push({name,price,qty});
+    renderMarket();
+  }else{alert('Isi semua field dengan benar')}
+});
+
+function buyItem(index){
+  const item = market[index];
+  if(gold>=item.price && item.qty>0){
+    gold-=item.price;
+    item.qty--;
+    document.getElementById('gold').textContent = gold;
+    renderMarket();
+  }else alert('Tidak cukup Gold atau stok habis');
+}
+
+renderBoard();
+renderMarket();
+</script></body>
+</html>
